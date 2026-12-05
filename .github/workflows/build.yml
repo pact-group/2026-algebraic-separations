@@ -1,0 +1,65 @@
+name: Build PDFs
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+
+permissions:
+  contents: write   # needed only to attach PDFs to releases
+
+jobs:
+  discover:
+    runs-on: ubuntu-latest
+    outputs:
+      dirs: ${{ steps.find.outputs.dirs }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: find
+        run: |
+          # every .tex file in main/ that contains \documentclass is a document
+          # (files starting with XX_ are templates and are skipped)
+          dirs=$(grep -l '^\\documentclass' main/*.tex | xargs -n1 basename | grep -v '^XX_' | sort | jq -R . | jq -sc .)
+          echo "dirs=$dirs" >> "$GITHUB_OUTPUT"
+
+  build:
+    needs: discover
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        doc: ${{ fromJson(needs.discover.outputs.dirs) }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Generate git info for the LaTeX gitinfo package
+        run: sh scripts/gitinfo.sh
+      - name: Compile
+        uses: xu-cheng/latex-action@v3
+        with:
+          working_directory: main
+          root_file: ${{ matrix.doc }}
+      - name: Name the artifact
+        id: name
+        run: echo "n=$(basename '${{ matrix.doc }}' .tex)" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pdf-${{ steps.name.outputs.n }}
+          path: main/${{ steps.name.outputs.n }}.pdf
+
+  release:
+    # when a tag like v0.1 is pushed, attach all built PDFs to a GitHub release
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: pdfs
+          merge-multiple: true
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: pdfs/*.pdf
+          generate_release_notes: true

@@ -1,0 +1,32 @@
+# --- LaTeX build products ---
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.toc
+*.lof
+*.lot
+*.synctex.gz
+*.gin
+*.pdf
+*.bcf
+*.run.xml
+*.nav
+*.snm
+*.vrb
+*.dvi
+*.xdv
+*.tod
+*.tdo
+*~
+*.swp
+auto/
+*/auto/
+
+# local-only material (reference PDFs, scratch)
+ignore-*
+*-ign
+

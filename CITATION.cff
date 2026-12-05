@@ -1,0 +1,8 @@
+cff-version: 1.2.0
+message: "If you use this exposition, please cite it using these metadata (and cite the original result as well)."
+title: "Separations in algebraic complexity classes"
+authors:
+  - name: "Project Algebraic Complexity Theory (PACT)"
+license: CC-BY-4.0
+repository-code: "https://github.com/pact-group/2026-algebraic-separations"
+# TODO: after the first Zenodo release, add:  doi: 10.5281/zenodo.XXXXXXX

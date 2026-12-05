@@ -1,0 +1,85 @@
+\usepackage{amsthm}
+\usepackage{thmtools,thm-restate}
+\usepackage[nameinlink,capitalise]{cleveref}
+
+% Workaround for TeX Live 2026: thmtools' sibling/numberlike keys fail with
+% "Command \c@axiom already defined" (see https://github.com/muzimuzhi/thmtools/issues/75).
+% This only does something when the new kernel's \newcounteralias exists. It can be
+% removed once the TeX Live thmtools is fixed.
+\makeatletter
+\@ifundefined{newcounteralias}{}{%
+  \renewcommand\thmt@autorefsetup{\@xa\def\csname\thmt@envname autorefname\@xa\endcsname\@xa{\thmt@thmname}}%
+}
+\makeatother
+
+\numberwithin{equation}{section}
+% hyperref anchors must include the section number, otherwise e.g. Theorem 1.1 and Theorem 3.1 get the same anchor
+\renewcommand{\theHequation}{\theHsection.\arabic{equation}}
+\declaretheoremstyle[bodyfont=\it,qed=\qedsymbol]{noproofstyle} 
+
+\declaretheorem[numberlike=equation]{axiom}
+
+\declaretheorem[numberlike=equation]{observation}
+\declaretheorem[numberlike=equation,style=noproofstyle,name=Observation]{observationwp}
+\declaretheorem[name=Observation,numbered=no]{observation*}
+
+\declaretheorem[numberlike=equation]{fact}
+\declaretheorem[numberlike=equation]{subclaim}
+\declaretheorem[numberlike=equation]{problem}
+
+\declaretheorem[numberlike=equation]{theorem}
+\declaretheorem[numberlike=equation,style=noproofstyle,name=Theorem]{theoremwp}
+\declaretheorem[name=Theorem,numbered=no]{theorem*}
+
+\declaretheorem[numberlike=equation]{lemma}
+\declaretheorem[name=Lemma,numbered=no]{lemma*}
+\declaretheorem[numberlike=equation,style=noproofstyle,name=Lemma]{lemmawp}
+
+\declaretheorem[numberlike=equation]{corollary}
+\declaretheorem[name=Corollary,numbered=no]{corollary*}
+\declaretheorem[numberlike=equation,style=noproofstyle,name=Corollary]{corollarywp}
+
+\declaretheorem[numberlike=equation]{proposition}
+\declaretheorem[name=Proposition,numbered=no]{proposition*}
+\declaretheorem[numberlike=equation,style=noproofstyle,name=Proposition]{propositionwp}
+
+\declaretheorem[numberlike=equation]{claim}
+\declaretheorem[name=Claim,numbered=no]{claim*}
+\declaretheorem[numberlike=equation,style=noproofstyle,name=Claim]{claimwp}
+
+\declaretheorem[numberlike=equation]{conjecture}
+\declaretheorem[name=Conjecture,numbered=no]{conjecture*}
+
+\declaretheorem[numberlike=equation]{question}
+\declaretheorem[name=Question,numbered=no]{question*}
+
+\declaretheorem[name=Open Problem]{openproblem}
+\declaretheorem[name=Exercise]{exercise}
+
+\declaretheoremstyle[bodyfont=\it,qed=$\lozenge$]{defstyle} 
+
+\declaretheorem[numberlike=equation,style=defstyle]{definition}
+\declaretheorem[unnumbered,name=Definition,style=defstyle]{definition*}
+
+\declaretheorem[numberlike=equation,style=defstyle]{example}
+\declaretheorem[unnumbered,name=Example,style=defstyle]{example*}
+
+\declaretheorem[numberlike=equation,style=defstyle]{notation}
+\declaretheorem[unnumbered,name=Notation,style=defstyle]{notation*}
+
+\declaretheorem[numberlike=equation,style=defstyle]{construction}
+\declaretheorem[unnumbered,name=Construction,style=defstyle]{construction*}
+
+\declaretheorem[numberlike=equation,style=defstyle]{remark}
+\declaretheorem[unnumbered,name=Remark,style=defstyle]{remark*}
+
+\renewcommand{\subsectionautorefname}{Section}
+\renewcommand{\sectionautorefname}{Section}
+\renewcommand{\subsubsectionautorefname}{Section}
+
+
+
+%%% Local Variables: 
+%%% mode: latex
+%%% TeX-master: "main"
+%%% End: 

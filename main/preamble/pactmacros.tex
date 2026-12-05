@@ -1,0 +1,24 @@
+% Macros shared by all PACT documents.
+% Keep this file small and conservative: renaming a macro here breaks every note.
+% Document-specific macros belong in the document itself.
+
+% Complexity classes (\VP and \VNP already come from macros.sty)
+\providecommand{\VP}{\mathsf{VP}}
+\providecommand{\VNP}{\mathsf{VNP}}
+\providecommand{\VF}{\mathsf{VF}}
+\providecommand{\VBP}{\mathsf{VBP}}
+
+% Commonly used operators
+\providecommand{\Perm}{\operatorname{Perm}}
+\providecommand{\Det}{\operatorname{Det}}
+\providecommand{\rk}{\operatorname{rank}}
+
+\newcommand{\ignore}[1]{}
+\newcommand{\ehref}[1]{\href{mailto:#1}{#1}}
+\newcommand{\appref}[1]{\hyperref[#1]{Appendix~\labelcref*{#1}}}
+
+% ---- Working notes (only visible when \drafttrue) ----------------------
+% \pnote{XY}{text}   : a margin-free inline note from contributor XY
+% \todoc{text}       : something that still needs to be done
+\newcommand{\pnote}[2]{\ifdraft\textcolor{WildStrawberry}{\guillemotleft #1: #2\guillemotright}\fi}
+\newcommand{\todoc}[1]{\textcolor{red}{[TODO: #1]}}

@@ -1,0 +1,49 @@
+% Common preamble for every document in main/.
+% Use it from a document with:   \input{preamble/preamble}
+% Everything a document needs is under main/, with plain relative paths, so it compiles
+% with any TeX tool (pdflatex + bibtex, latexmk, Overleaf, TeXShop, ...).
+
+\newif\ifdraft
+\draftfalse   % switch to \drafttrue after \input{preamble} to show notes
+
+\usepackage{preamble/macros}
+\usepackage[dvipsnames,svgnames,x11names,hyperref]{xcolor}
+\usepackage{stmaryrd}
+\usepackage{amsthm}
+\usepackage{xfrac}
+\usepackage{mathpazo}
+\usepackage{enumitem}
+\usepackage{fullpage}
+\usepackage{thmtools}
+\usepackage{nicefrac}
+
+\usepackage[ruled,vlined,linesnumbered]{algorithm2e}
+\DontPrintSemicolon
+
+\usepackage[T1]{fontenc}
+\usepackage[colorlinks]{hyperref}
+\hypersetup{
+  linkcolor=[rgb]{0,0,0.4},
+  citecolor=[rgb]{0, 0.4, 0},
+  urlcolor=[rgb]{0.6, 0, 0}
+}
+\usepackage{calrsfs,bbm}
+\usepackage{tikz}
+\usetikzlibrary{decorations.pathreplacing,backgrounds,arrows.meta,positioning}
+\usepackage{multirow}
+\usepackage{setspace}
+\usepackage{microtype}
+\usepackage{mathtools}
+
+\input{preamble/thmmacros}
+\input{preamble/lazymacros}
+\input{preamble/bibmacros}
+
+% Optional version stamp: only if scripts/gitinfo.sh has generated gitHeadInfo.gin.
+\IfFileExists{gitHeadInfo.gin}{\usepackage{gitinfo}\newcommand{\gitinfonote}{git info:~\gitAbbrevHash\;,\;(\gitAuthorIsoDate)}}%
+  {\newcommand{\gitinfonote}{}}
+
+\input{preamble/pactmacros}
+
+\allowdisplaybreaks
+\onehalfspacing
