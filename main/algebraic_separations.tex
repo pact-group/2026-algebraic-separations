@@ -1,7 +1,7 @@
 \documentclass[11pt]{article}
 
 \input{preamble/preamble}
-%\drafttrue   % uncomment to show \pnote / \todoc notes
+\drafttrue   % uncomment to show \pnote / \todoc notes
 
 \title{Separations in algebraic complexity classes}
 \author{Project Algebraic Complexity Theory (PACT)\thanks{\href{https://www.pact-group.cc}{https://www.pact-group.cc}}}
@@ -15,11 +15,110 @@
 \end{abstract}
 
 
+\section{Introduction to tensors}
+
+The proof proceeds via studying properties of various tensors, and we give a brief introduction to them in this section. 
+
+\begin{definition}[$d$-tensors] \label{defn:tensors}
+A $d$-tensor $T$ over a field $\F$ is a $d$-dimensional array $[n_1] \times \cdots [n_d]$ with field elements as entries. Such a tensor can also be interpreted as a multilinear map from $\F^{n_1} \times \cdots \times \F^{n_d} \rightarrow \F$ (in the way that a matrix $M$ can be associated with the bilinear map $(x,y) \mapsto x^T M y$). 
+
+We shall say that a tensor $T$ of the above form has $d$ \emph{legs} with \emph{block-sizes} or \emph{side-lengths} as $n_1, \cdots, n_d$. 
+
+The set of all $d$-tensors of this shape naturally forms a vector space $\F^{n_1} \otimes \cdots \otimes \F^{n_d}$. 
+\end{definition}
+
+An equivalent notion is to associate with $T \in \F^{n_1} \otimes \cdots \otimes \F^{n_d}$ with a set-multilinear polynomial $f_T(X_1, \dots, X_d)$ via 
+\[
+f_T(X_1, \ldots, X_d) = \sum_{a_i \in [n_i]\;,\; \forall i \in [d]} T_{a_1,\ldots, a_d} X_{1,a_1} \cdots X_{d,a_d}
+\]
+where each $X_i = \setdef{X_{ij}}{j \in [n_i]}$. \\
+
+We shall refer to $\inangle{1}$ as the $[1]\times \cdots \times [1]$ tensor that has a single cell with $1$ in it, and $\inangle{n}$ as the $[n]\times \cdots \times [n]$ tensor $T$ with $T_{i,\ldots,i} = 1$ with all other entries zero (the analogue of a size $n$ identity matrix). As a set-multilinear polynomial, this is $\sum_{a=1}^n x_{1,a} x_{2,a} \cdots x_{d,a}$. In a similar vein, we use $\inangle{0}$ to denote the \emph{empty} tensor (all $n_i = 0$). 
+
+\subsection{Operations on tensors}
+
+Throughout, $S$ and $T$ denote $d$-tensors over $\F$, and operations are performed leg by leg.
+
+\begin{definition}[Direct sum] \label{defn:direct-sum}
+Let $S \in \F^{n_1}\otimes\cdots\otimes\F^{n_d}$ and $T \in \F^{m_1}\otimes\cdots\otimes\F^{m_d}$. Their \emph{direct sum} $S \oplus T$ is the $d$-tensor with side-lengths $n_1+m_1, \ldots, n_d+m_d$ obtained by placing $S$ and $T$ ``along the diagonal'': 
+\[
+(S\oplus T)_{a_1,\ldots,a_d} = 
+\begin{cases}
+S_{a_1,\ldots,a_d} & \text{if } a_i \in [n_i] \text{ for all } i,\\
+T_{a_1-n_1,\ldots,a_d-n_d} & \text{if } a_i \in \{n_i+1,\ldots,n_i+m_i\} \text{ for all } i,\\
+0 & \text{otherwise.}
+\end{cases}
+\]
+In terms of set-multilinear polynomials, $f_{S\oplus T}$ is the sum $f_S(X_1,\ldots,X_d) + f_T(Y_1,\ldots,Y_d)$ over disjoint sets of variables, with the $i$-th leg using the variables $X_i \cup Y_i$.
+\end{definition}
+
+For a matrix ($d=2$), this is the usual block-diagonal matrix $\begin{psmallmatrix} S & 0\\ 0 & T\end{psmallmatrix}$. For an integer $k\ge 0$ we write $k\cdot T = T\oplus\cdots\oplus T$ ($k$ times); in particular $\inangle{n} = n\cdot\inangle{1}$.
+
+\begin{definition}[Kronecker product] \label{defn:kronecker}
+Let $S \in \F^{n_1}\otimes\cdots\otimes\F^{n_d}$ and $T \in \F^{m_1}\otimes\cdots\otimes\F^{m_d}$. Their \emph{Kronecker product} $S \otimes T$ is the $d$-tensor with side-lengths $n_1m_1, \ldots, n_dm_d$, where each index on the $i$-th leg is a pair $(a_i,b_i) \in [n_i]\times[m_i]$, and
+\[
+(S\otimes T)_{(a_1,b_1),\ldots,(a_d,b_d)} = S_{a_1,\ldots,a_d}\cdot T_{b_1,\ldots,b_d}.
+\]
+In terms of set-multilinear polynomials, $f_{S\otimes T}(Z_1,\ldots,Z_d) = f_S(X_1,\ldots,X_d)\cdot f_T(Y_1,\ldots,Y_d)$ where the product $X_{i,a}Y_{i,b}$ is renamed to the variable $Z_{i,(a,b)}$.
+\end{definition}
+
+(To avoid ambiguity with the notation $\F^{n_1}\otimes\cdots\otimes\F^{n_d}$ for the space of tensors, one may write $\boxtimes$ for the Kronecker product; we shall mostly use $\otimes$ when the context is clear.) Note that $\inangle{n}\otimes\inangle{m} = \inangle{nm}$ and $\inangle{n}\otimes T = n\cdot T$.
+
+\begin{definition}[Reductions via linear maps on the legs] \label{defn:reduction}
+Let $T \in \F^{n_1}\otimes\cdots\otimes\F^{n_d}$ and let $A_i \in \F^{m_i\times n_i}$ for each $i\in[d]$. Applying $A_i$ to the $i$-th leg of $T$ yields the tensor $(A_1,\ldots,A_d)\cdot T \in \F^{m_1}\otimes\cdots\otimes\F^{m_d}$ given by
+\[
+\big((A_1,\ldots,A_d)\cdot T\big)_{b_1,\ldots,b_d} = \sum_{a_i\in[n_i],\,\forall i\in[d]} (A_1)_{b_1,a_1}\cdots(A_d)_{b_d,a_d}\; T_{a_1,\ldots,a_d}.
+\]
+We say that $T$ \emph{reduces} to $S$, written $S \le T$, if $S = (A_1,\ldots,A_d)\cdot T$ for some matrices $A_1,\ldots,A_d$ (of the appropriate sizes).
+\end{definition}
+
+For a matrix ($d=2$) this is $A_1 T A_2^{T}$. In terms of the polynomial $f_T$, the reduction corresponds to a \emph{linear substitution within each leg}: replacing each variable $X_{i,a}$ by a linear form $\sum_{b\in[m_i]} (A_i)_{b,a}\,Y_{i,b}$ in the new variables $Y_i$ gives $f_T\big(\{\textstyle\sum_b (A_i)_{b,a} Y_{i,b}\}\big) = f_{(A_1,\ldots,A_d)\cdot T}(Y_1,\ldots,Y_d)$. 
+
+\subsection{Spectral points}
+
+Let $\mathcal{T}_d$ denote the set of all $d$-tensors (irrespective of side-lengths). The operations $\oplus$ and $\otimes$ are binary operations on $\mathcal{T}_d$. Strassen~\cite{Str88} defined a notion of a \emph{spectral point} which is a complexity measure on tensors that behave well with $\oplus$, $\otimes$ and reductions. 
+
+\begin{definition}[Spectral points] \label{defn:spectral-points}
+A \emph{spectral point} is a map $\phi: \mathcal{T}_d \rightarrow \R_{\geq 0}$ that satisfies the following properties for all $S,T\in\mathcal{T}_d$ and $n\in\mathbb{N}$.
+\begin{enumerate}[label=(\arabic*), nosep]
+\item (Monotone) If $S \le T$, then $\phi(S) \le \phi(T)$.
+\item (Additive) $\phi(S\oplus T) = \phi(S)+\phi(T)$.
+\item (Multiplicative) $\phi(S\otimes T) = \phi(S)\cdot\phi(T)$.
+\item (Normalized) $\phi(\inangle{n}) = n$.\qedhere
+\end{enumerate}
+\end{definition}
+
+\begin{example}[Flattening ranks] \label{ex:flattening}
+For a subset $\emptyset\neq I\subsetneq[d]$, the \emph{flattening} of $T$ along $I$ is the matrix $T_{I}$ whose rows are indexed by $(a_i)_{i\in I}$ and whose columns are indexed by $(a_i)_{i\notin I}$, with $(T_I)_{(a_i)_{i\in I},(a_i)_{i\notin I}} = T_{a_1,\ldots,a_d}$. The \emph{flattening rank} $\phi_I(T) = \operatorname{rank}(T_I)$ is a spectral point. 
+\end{example}
+
+In contrast, the most natural complexity measure, the \emph{tensor rank} $R(T)$ (the least $n$ such that $T \le \inangle{n}$, equivalently the least number of rank-one tensors summing to $T$), is \emph{not} a spectral point for $d\ge 3$. It is monotone and normalized, and it is subadditive and submultiplicative, that is, $R(S\oplus T)\le R(S)+R(T)$ and $R(S\otimes T)\le R(S)R(T)$, but neither inequality is an equality in general. Strassen's additivity conjecture~\cite{Str73}, that $R(S\oplus T)=R(S)+R(T)$, was disproved by Shitov~\cite{Shi19}, and for multiplicativity, the $2\times2\times2$ tensor $W = x_1y_1z_2 + x_1y_2z_1 + x_2y_1z_1$ has $R(W)=3$ but $R(W\otimes W)=8<9$ \cite{CF18}. (For $d=2$, rank is the matrix rank and is a spectral point, and is in fact the \emph{only} spectral point.) 
+
+The failure of multiplicativity suggests looking at the cost of tensor powers instead, which leads to a ``regularized'' version of rank.
+
+\begin{definition}[Asymptotic rank] \label{defn:asymptotic-rank}
+The \emph{asymptotic rank} of a tensor $T$ is 
+\[
+\widetilde{R}(T) = \lim_{k\to\infty} R\big(T^{\otimes k}\big)^{1/k}.\qedhere
+\]
+\end{definition}
+
+Clearly $\widetilde{R}(T)\le R(T)$, and since every spectral point $\phi$ satisfies $\phi(T)^k = \phi(T^{\otimes k}) \le \phi(\inangle{R(T^{\otimes k})}) = R(T^{\otimes k})$, we get $\phi(T)\le \widetilde{R}(T)$. Strassen's duality theorem~\cite{Str88} says this inequality is tight. 
+
+\begin{theorem}[Strassen's duality theorem~\cite{Str88}] \label{thm:strassen-duality}
+For every $d$-tensor $T$,
+\[
+\widetilde{R}(T) = \max_{\phi\in\Delta_d} \phi(T),
+\]
+where $\Delta_d$ is the set of spectral points on $d$-tensors, known as the \emph{asymptotic spectrum} of $d$-tensors.
+\end{theorem}
+
+
 
 
 
 \footnotetext{\textcolor{gray}{\gitinfonote}}
-% \bibliographystyle{preamble/alphaurlpp}
-% \bibliography{preamble/references}
+\bibliographystyle{preamble/alphaurlpp}
+\bibliography{preamble/references}
 
 \end{document}
