@@ -43,6 +43,13 @@
 \IfFileExists{gitHeadInfo.gin}{\usepackage{gitinfo}\newcommand{\gitinfonote}{git info:~\gitAbbrevHash\;,\;(\gitAuthorIsoDate)}}%
   {\newcommand{\gitinfonote}{}}
 
+% Footnote with the version stamp, without a footnote number. Use \gitinfofootnote after \maketitle.
+\newcommand{\gitinfofootnote}{%
+  \begingroup
+  \renewcommand{\thefootnote}{}%
+  \footnotetext{\textcolor{gray}{\gitinfonote}}%
+  \endgroup}
+
 \input{preamble/pactmacros}
 
 \allowdisplaybreaks
